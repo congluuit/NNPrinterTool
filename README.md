@@ -15,6 +15,12 @@
 </p>
 
 <p align="center">
+  <a href="https://github.com/congluuit/NNPrinterTool/releases/download/v0.1.0/NNPrinterTool_v0.1.0_windows-x64.exe"><img src="https://img.shields.io/badge/Windows%20x64-T%E1%BA%A3i-176554?style=for-the-badge" alt="Tải Windows x64"></a>
+  <a href="https://github.com/congluuit/NNPrinterTool/releases/download/v0.1.0/NNPrinterTool_v0.1.0_macos-arm64.dmg"><img src="https://img.shields.io/badge/Mac%20Apple%20Silicon-T%E1%BA%A3i-176554?style=for-the-badge" alt="Tải Mac Apple Silicon"></a>
+  <a href="https://github.com/congluuit/NNPrinterTool/releases/download/v0.1.0/NNPrinterTool_v0.1.0_macos-x64.dmg"><img src="https://img.shields.io/badge/Mac%20Intel-T%E1%BA%A3i-176554?style=for-the-badge" alt="Tải Mac Intel"></a>
+</p>
+
+<p align="center">
   <a href="#in-nhanh">Xem giao diện In nhanh</a> · <a href="#tải-và-cài-đặt">Chọn bộ cài cho máy của bạn</a>
 </p>
 
@@ -83,7 +89,8 @@ Giới hạn mỗi tệp là **96 MiB** và **150 trang**. App khởi tạo Libr
 
 | Thành phần | Công nghệ |
 | --- | --- |
-| Ứng dụng desktop | Tauri 2 kết nối giao diện WebView với các lệnh Rust |
+| Framework desktop | Tauri 2 tạo cửa sổ ứng dụng, kết nối giao diện WebView với backend và đóng gói bộ cài |
+| Ngôn ngữ backend | Rust xử lý phát hiện và quản lý máy in, hàng đợi, lệnh in và gọi bộ chuyển đổi Office |
 | Giao diện | TypeScript, HTML và CSS, đóng gói bằng Vite |
 | Tích hợp máy in | Winspool trên Windows, CUPS và PrintCore trên macOS, nusb cho USB, mDNS/DNS-SD để tìm máy IPP và AirPrint |
 | Xem trước | PDF.js dựng các trang trên canvas. LibreOffice chạy ngầm để chuyển tệp Office sang PDF ngay trên máy |
@@ -165,7 +172,8 @@ On signed GitHub release builds, **Settings** lets you turn automatic update che
 
 | Layer | Technology |
 | --- | --- |
-| Desktop app | Tauri 2 connects the WebView UI to Rust commands |
+| Desktop framework | Tauri 2 creates the app window, connects the WebView UI to the backend, and builds installers |
+| Backend language | Rust handles printer discovery and management, print queues, print submission, and calls to the Office converter |
 | Frontend | TypeScript, HTML and CSS, built with Vite |
 | Printer integration | Winspool on Windows, CUPS and PrintCore on macOS, nusb for USB, and mDNS/DNS-SD for IPP and AirPrint discovery |
 | Preview | PDF.js renders pages to canvas. Bundled headless LibreOffice converts Office files to PDF locally |
