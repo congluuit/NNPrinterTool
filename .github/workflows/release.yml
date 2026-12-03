@@ -4,6 +4,15 @@ on:
   push:
     tags:
       - 'v[0-9]+.[0-9]+.[0-9]+'
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: Existing release tag to build
+        type: string
+        required: true
+
+env:
+  RELEASE_TAG: ${{ inputs.tag || github.ref_name }}
 
 concurrency:
   group: desktop-release
@@ -19,6 +28,8 @@ jobs:
       release-id: ${{ steps.release.outputs.id }}
     steps:
       - uses: actions/checkout@v4
+        with:
+          ref: refs/tags/${{ env.RELEASE_TAG }}
       - name: Prepare the draft and changelog
         id: release
         env:
@@ -26,24 +37,20 @@ jobs:
         shell: bash
         run: |
           version=$(jq -r .version src-tauri/tauri.conf.json)
-          test "$GITHUB_REF_NAME" = "v$version"
-          awk -v heading="## $GITHUB_REF_NAME" '
+          test "$RELEASE_TAG" = "v$version"
+          awk -v heading="## $RELEASE_TAG" '
             $0 == heading { found=1; next }
             found && /^## / { exit }
             found { print }
           ' CHANGELOG.md > release-notes.md
           grep -q '[^[:space:]]' release-notes.md
-          find_release() {
-            gh api "repos/$GITHUB_REPOSITORY/releases?per_page=100" |
-              jq --arg tag "$GITHUB_REF_NAME" '[.[] | select(.tag_name == $tag)][0] // empty'
-          }
-          release=$(find_release)
-          if [ -z "$release" ]; then
-            gh release create "$GITHUB_REF_NAME" --verify-tag --draft \
-              --title "NNPrinterTool $GITHUB_REF_NAME" --notes-file release-notes.md
-            release=$(find_release)
+          release_id=$(gh api "repos/$GITHUB_REPOSITORY/releases?per_page=100" |
+            jq -r --arg tag "$RELEASE_TAG" '.[] | select(.tag_name == $tag and .draft) | .id')
+          if [ -z "$release_id" ]; then
+            release_id=$(gh api --method POST "repos/$GITHUB_REPOSITORY/releases" \
+              -f "tag_name=$RELEASE_TAG" -f "name=NNPrinterTool $RELEASE_TAG" \
+              -F 'draft=true' -F 'body=@release-notes.md' --jq .id)
           fi
-          release_id=$(jq -er 'select(.draft) | .id' <<< "$release")
           test -n "$release_id"
           echo "id=$release_id" >> "$GITHUB_OUTPUT"
 
@@ -68,6 +75,8 @@ jobs:
     runs-on: ${{ matrix.runner }}
     steps:
       - uses: actions/checkout@v4
+        with:
+          ref: refs/tags/${{ env.RELEASE_TAG }}
       - uses: actions/setup-node@v4
         with:
           node-version: 24
@@ -119,9 +128,9 @@ jobs:
           TAURI_SIGNING_PRIVATE_KEY_PASSWORD: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY_PASSWORD }}
         with:
           releaseId: ${{ needs.draft.outputs.release-id }}
-          releaseAssetNamePattern: NNPrinterTool_${{ github.ref_name }}_${{ matrix.asset }}[ext]
+          releaseAssetNamePattern: NNPrinterTool_${{ env.RELEASE_TAG }}_${{ matrix.asset }}[ext]
           uploadUpdaterJson: false
-          args: --target ${{ matrix.target }} --bundles ${{ matrix.bundles }} --config src-tauri/release.generated.json --config src-tauri/office.generated.json --locked
+          args: --target ${{ matrix.target }} --bundles ${{ matrix.bundles }} --config src-tauri/release.generated.json --config src-tauri/office.generated.json -- --locked
       - name: Build notarized macOS bundles
         if: runner.os == 'macOS' && vars.APPLE_NOTARIZE == 'true'
         uses: tauri-apps/tauri-action@1deb371b0cd8bd54025b384f1cd735e725c4060f # v1
@@ -137,9 +146,9 @@ jobs:
           APPLE_TEAM_ID: ${{ secrets.APPLE_TEAM_ID }}
         with:
           releaseId: ${{ needs.draft.outputs.release-id }}
-          releaseAssetNamePattern: NNPrinterTool_${{ github.ref_name }}_${{ matrix.asset }}[ext]
+          releaseAssetNamePattern: NNPrinterTool_${{ env.RELEASE_TAG }}_${{ matrix.asset }}[ext]
           uploadUpdaterJson: false
-          args: --target ${{ matrix.target }} --bundles ${{ matrix.bundles }} --config src-tauri/release.generated.json --config src-tauri/office.generated.json --locked
+          args: --target ${{ matrix.target }} --bundles ${{ matrix.bundles }} --config src-tauri/release.generated.json --config src-tauri/office.generated.json -- --locked
 
   publish:
     runs-on: ubuntu-latest
@@ -150,11 +159,11 @@ jobs:
       - name: Verify installers and publish the signed update channel
         shell: bash
         run: |
-          gh release view "$GITHUB_REF_NAME" --repo "$GITHUB_REPOSITORY" --json tagName,isDraft,assets > release.json
-          gh release download "$GITHUB_REF_NAME" --repo "$GITHUB_REPOSITORY" --pattern '*.sig'
+          gh release view "$RELEASE_TAG" --repo "$GITHUB_REPOSITORY" --json tagName,isDraft,assets > release.json
+          gh release download "$RELEASE_TAG" --repo "$GITHUB_REPOSITORY" --pattern '*.sig'
           node --input-type=module - <<'NODE'
           import { readFileSync, writeFileSync } from "node:fs";
-          const tag = process.env.GITHUB_REF_NAME;
+          const tag = process.env.RELEASE_TAG;
           const release = JSON.parse(readFileSync("release.json", "utf8"));
           if (!release.isDraft || release.tagName !== tag) {
             throw new Error("Expected the draft release for " + tag);
@@ -182,5 +191,5 @@ jobs:
           }
           writeFileSync("latest.json", JSON.stringify({ version: tag.slice(1), platforms }, null, 2) + "\n");
           NODE
-          gh release upload "$GITHUB_REF_NAME" --repo "$GITHUB_REPOSITORY" latest.json --clobber
-          gh release edit "$GITHUB_REF_NAME" --repo "$GITHUB_REPOSITORY" --draft=false --latest
+          gh release upload "$RELEASE_TAG" --repo "$GITHUB_REPOSITORY" latest.json --clobber
+          gh release edit "$RELEASE_TAG" --repo "$GITHUB_REPOSITORY" --draft=false --latest

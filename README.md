@@ -70,7 +70,7 @@ Chạy các lệnh sau trên hệ điều hành đích để tạo bộ cài có
 
 ```sh
 npm run prepare:office
-npm run tauri build -- --config src-tauri/office.generated.json --locked
+npm run tauri build -- --config src-tauri/office.generated.json -- --locked
 ```
 
 Bản dev có thể dùng LibreOffice đã cài hoặc đường dẫn tuyệt đối tới `soffice` qua `NNPRINTERTOOL_LIBREOFFICE`. Cấu hình build tại máy mặc định không có kênh cập nhật GitHub. Frontend TypeScript/Vite nằm ở `src/`. Rust, Tauri, Winspool và CUPS nằm ở `src-tauri/`. Script đóng gói Office nằm ở `tools/stage-office.mjs`.
@@ -134,8 +134,13 @@ Install Rust stable, Node.js 24 and the platform build tools. Windows uses MSVC 
 ```sh
 npm ci
 npm run tauri dev
+```
+
+To create installers with LibreOffice on the target operating system:
+
+```sh
 npm run prepare:office
-npm run tauri build -- --config src-tauri/office.generated.json --locked
+npm run tauri build -- --config src-tauri/office.generated.json -- --locked
 ```
 
 Stage and bundle Office on the target operating system. Development builds can use an installed LibreOffice or an absolute `NNPRINTERTOOL_LIBREOFFICE` path to `soffice`. Local builds use no GitHub update channel by default. The TypeScript/Vite frontend is in `src/`, and the Rust/Tauri app and printer integrations are in `src-tauri/`.
