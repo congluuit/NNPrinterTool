@@ -1,80 +1,145 @@
 # NNPrinterTool
 
-NNPrinterTool lists installed print queues and connected USB printers on Windows and macOS. The app opens in Vietnamese on first launch and saves the selected language locally.
+[Tiếng Việt](#tiếng-việt) · [English](#english) · [Tải / Download](https://github.com/congluuit/NNPrinterTool/releases/latest) · [Changelog](CHANGELOG.md)
 
-## Run locally
+## Tiếng Việt
 
-Install Rust, Node.js, and the [Tauri prerequisites](https://v2.tauri.app/start/prerequisites/) for your operating system, then run:
+NNPrinterTool là ứng dụng desktop quản lý máy in và in nhanh trên Windows và macOS. Bạn có thể tìm máy in USB hoặc máy in mạng, quản lý hàng đợi và kéo thả tài liệu Office, PDF hoặc ảnh để xem trước và in. Tiếng Việt là ngôn ngữ mặc định. Bạn có thể chuyển sang tiếng Anh trong **Cài đặt**.
+
+### Tải và cài đặt
+
+| Máy tính | Bộ cài trên GitHub Releases |
+| --- | --- |
+| Windows 64-bit (x64) | `NNPrinterTool_v…_windows-x64.exe` |
+| Mac dùng Apple Silicon (M-series) | `NNPrinterTool_v…_macos-arm64.dmg` |
+| Mac dùng Intel | `NNPrinterTool_v…_macos-x64.dmg` |
+
+Mở bộ cài trên Windows. Trên Mac, mở DMG rồi kéo NNPrinterTool vào **Applications**. Bộ cài đầy đủ đã có LibreOffice để chuyển đổi tài liệu ngay trên máy. Với bản macOS ký ad hoc, Gatekeeper có thể yêu cầu bạn xác nhận mở ứng dụng trong **Cài đặt hệ thống > Quyền riêng tư & Bảo mật**. [Hướng dẫn của Apple](https://support.apple.com/en-us/102445)
+
+### Kết nối và quản lý máy in
+
+1. Cắm cáp USB hoặc USB-C rồi mở **Máy in kết nối qua USB**. Bấm **Thiết lập** để thử cài máy bằng công cụ sẵn có của hệ điều hành.
+2. Nếu vẫn thiếu trình điều khiển, mở trang hỗ trợ chính thức từ ứng dụng. Với model nhận diện được, app mở trang của model đó. Với hãng nhận diện được, app mở trang tra cứu của hãng.
+3. Với máy in mạng, bấm **Tìm máy in** để tìm máy quảng bá IPP hoặc AirPrint trên cùng mạng. Bạn có thể xem hoặc sao chép địa chỉ IPP và mở cài đặt hệ thống để thêm máy.
+4. Vào **Quản lý** để đổi tên, đặt máy in mặc định cho tài khoản hiện tại hoặc in trang thử. Hệ điều hành có thể yêu cầu quyền quản trị. Trên macOS, thao tác đổi tên giữ nguyên ID hàng đợi.
+
+Danh sách hỗ trợ lọc máy **In màu**, **Đen trắng** và **Chưa rõ**. Nếu driver không báo khả năng in màu, bạn có thể tự chọn trong **Quản lý**. Máy đã ghim nằm đầu danh sách theo thứ tự kéo thả đã lưu. Với máy chưa ghim, trang chính ưu tiên kết nối trực tiếp rồi đến máy mạng đang kết nối. In nhanh ưu tiên máy dùng gần đây trong nhóm chưa ghim. Các máy in ảo Windows như Fax, Print to PDF, XPS và OneNote mặc định được ẩn, và nằm cuối danh sách khi bật hiện.
+
+| Biểu tượng | Trạng thái |
+| --- | --- |
+| ✓ Xanh | Đang kết nối |
+| × Đỏ | Ngoại tuyến |
+| ▶ Vàng | Đang in |
+
+### In nhanh
+
+1. Bấm **Chọn tài liệu** hoặc kéo thả các tệp vào cửa sổ. Chọn máy in và kéo thả các tệp để đổi thứ tự.
+2. Chọn tệp cần xem. Dùng nút chuyển mặt và phóng to, thu nhỏ để kiểm tra vùng in, khổ giấy, trang nguồn và mặt trước hoặc sau.
+3. Chọn **Gửi lệnh in**. Mỗi tệp trở thành một lệnh in riêng theo thứ tự hiển thị. Nếu một tệp lỗi, bạn có thể thử gửi lại tệp đó.
+
+| Loại tệp | Định dạng |
+| --- | --- |
+| Văn phòng | Word `.doc`, `.docx`, Excel `.xls`, `.xlsx`, PowerPoint `.ppt`, `.pptx` |
+| Tài liệu | `.pdf`, `.txt` (UTF-8) |
+| Ảnh | JPEG, PNG, WebP, BMP |
+
+Giới hạn mỗi tệp là **96 MiB** và **150 trang**. App khởi tạo LibreOffice ngầm lúc mở. Nếu bạn thả tài liệu Office ngay, app ưu tiên tệp đó. Tài liệu Office được chuyển đổi cục bộ để xem trước và in. Excel dùng vùng in và cách phân trang của bảng tính. Phông chữ, vị trí ngắt trang và bố cục phức tạp có thể khác Microsoft Office.
+
+- **Trang in**: in toàn bộ, trang chẵn, trang lẻ hoặc nhập số trang. Dùng `1,3,4` để chọn riêng ba trang và `1-4` để in từ trang 1 đến trang 4.
+- **Cài đặt in**: số bản, sắp theo bộ, thứ tự đảo ngược, khổ giấy, hướng giấy, lề, tỉ lệ và số trang trên mỗi mặt giấy. App ưu tiên A4 nếu driver hỗ trợ. In hai mặt được chọn mặc định nếu máy hỗ trợ. Khay giấy, loại giấy và chất lượng phụ thuộc thông tin driver cung cấp.
+- **Tài liệu và ảnh**: tài liệu mặc định in đen trắng. Với ảnh trên máy in màu, chế độ **In ảnh** mặc định in một mặt. Bạn có thể chọn vừa ảnh hoặc phủ vùng in, chọn loại giấy nếu có và in ngày sửa tệp lên ảnh.
+- **Mẫu theo máy in**: lưu nhiều mẫu gồm khổ giấy, màu, hai mặt, khay và số trang mỗi mặt. Mẫu mặc định tự áp cho danh sách tệp khi chọn máy. Bạn vẫn sửa được cài đặt trước khi in.
+
+### Hàng đợi, lỗi và cập nhật
+
+- **Hàng đợi in** trên trang chính theo dõi nhiều máy cùng lúc, đếm lệnh đang in và đang chờ. Bạn có thể hủy lệnh đang hoạt động hoặc tiếp tục lệnh đang tạm giữ nếu hệ thống cho phép.
+- **Lỗi và cách xử lý** xuất hiện khi máy báo lỗi cần xử lý, ví dụ kẹt giấy hoặc hết giấy. Trong **Quản lý**, bạn có thể sao chép chi tiết hoặc tìm lỗi trên Google bằng trình duyệt mặc định. App dùng model hoặc driver hệ điều hành báo và cho phép chỉnh model dùng để tìm kiếm.
+- **Thông báo lỗi máy in** mặc định bật. App kiểm tra trong lúc đang chạy, kể cả khi thu nhỏ. Hệ điều hành quyết định việc hiển thị thông báo desktop.
+- **Tự kiểm tra cập nhật** có thể bật hoặc tắt trong **Cài đặt**. Bản phát hành có kênh cập nhật GitHub kiểm tra lúc mở và mỗi bốn giờ khi bật. App kiểm tra chữ ký bản cập nhật và cài khi bạn chọn **Cập nhật và khởi động lại**.
+
+### Chạy từ mã nguồn
+
+Cài Rust stable, Node.js 24 và các công cụ build của hệ điều hành. Windows dùng MSVC và WebView2. macOS dùng Xcode Command Line Tools. [Điều kiện cài đặt Tauri](https://v2.tauri.app/start/prerequisites/)
 
 ```sh
 npm ci
 npm run tauri dev
 ```
 
-To build a desktop bundle with the Office converter, run these commands on the target operating system:
+Chạy các lệnh sau trên hệ điều hành đích để tạo bộ cài có LibreOffice:
 
 ```sh
 npm run prepare:office
-npm run tauri build -- --config src-tauri/office.generated.json
+npm run tauri build -- --config src-tauri/office.generated.json --locked
 ```
 
-The release workflow stages the pinned LibreOffice version for each architecture and verifies the upstream package digest. Keep the converter version in `tools/stage-office.mjs`, `src-tauri/src/office.rs` and `src-tauri/office-notice.txt` in sync when updating it.
+Bản dev có thể dùng LibreOffice đã cài hoặc đường dẫn tuyệt đối tới `soffice` qua `NNPRINTERTOOL_LIBREOFFICE`. Cấu hình build tại máy mặc định không có kênh cập nhật GitHub. Frontend TypeScript/Vite nằm ở `src/`. Rust, Tauri, Winspool và CUPS nằm ở `src-tauri/`. Script đóng gói Office nằm ở `tools/stage-office.mjs`.
 
-## Quick Print
+### Kiểm tra và phát hành
 
-Select or drop one or more documents into the window. Quick Print accepts Word (`.doc`, `.docx`), Excel (`.xls`, `.xlsx`), PowerPoint (`.ppt`, `.pptx`), PDF, UTF-8 text, JPEG, PNG, WebP, and BMP. Each file is limited to 96 MB or 150 pages.
+```sh
+npm run build
+cargo fmt --manifest-path src-tauri/Cargo.toml -- --check
+cargo test --manifest-path src-tauri/Cargo.toml --locked
+cargo clippy --manifest-path src-tauri/Cargo.toml --locked --all-targets -- -D warnings
+```
 
-Reorder the files with the arrows or by dragging them, and select a file to preview it or adjust its page selection. Quick Print submits separate jobs to the same printer in the displayed order. Failed files can be retried individually within the current batch.
+GitHub Actions kiểm tra Windows x64, macOS Apple Silicon và macOS Intel. Khi phát hành, cập nhật phiên bản trong `package.json`, `src-tauri/Cargo.toml`, `src-tauri/tauri.conf.json` và các lockfile. Thêm mục `## vX.Y.Z` vào changelog rồi push tag trùng phiên bản. Workflow chỉ công bố khi có đủ bộ cài, gói cập nhật và chữ ký cho cả ba kiến trúc. [Cấu hình workflow](.github/workflows/release.yml)
 
-The full installer bundles the Office converter. On the first Office file, NNPrinterTool extracts the converter to its app data directory. It then converts documents locally with a temporary profile. Excel uses the workbook's print areas and pagination. Fonts and advanced layouts can render differently from Microsoft Office. Development builds can use an existing LibreOffice installation or an absolute `soffice` path set in `NNPRINTERTOOL_LIBREOFFICE`.
+LibreOffice được phân phối kèm theo giấy phép từ The Document Foundation. [Thông tin giấy phép và mã nguồn LibreOffice](src-tauri/office-notice.txt)
 
-Pick a printer and adjust the page range, copies, color, paper, orientation, scaling, margins, and pages per side. The preview updates when the layout changes. The app enables two-sided printing by default when the selected queue reports support, and offers trays and print quality when the driver lists them. The installed list can also be filtered by color capability.
+## English
 
-Expand **Printer presets** to save a named combination of paper size, color, duplex, tray, and pages per side for the selected printer. Set one saved preset as that printer’s default to apply it when selecting the printer. You can adjust any setting before submitting. Presets are stored locally. If a driver change makes a saved option unavailable, Quick Print identifies the affected setting before submitting the job.
+NNPrinterTool is a desktop app for managing printers and printing documents on Windows and macOS. It discovers USB and network printers, manages print jobs, and previews Office files, PDFs, and images before printing. It opens in Vietnamese and saves your language choice in **Settings**.
 
-Document mode starts in black and white. For an image on a color printer, switch to Photo to print in color, fit the entire image or fill the printable area, and optionally show the file's modification date. Photo mode starts single-sided. A4 is preferred when the selected queue supports it. The paper preview shows source-page numbers and the front or back of each sheet.
+### Download and install
 
-Use **Settings** to change language, configure printer alerts, or check for signed app updates. Automatic checks run at startup and every four hours when enabled on a build with an update channel.
-
-## Manage printers
-
-The app refreshes every five seconds while its window is visible. Use **Làm mới** or **Refresh** to scan on demand. USB detection uses printer-class metadata and the Windows USB printing driver as a fallback. Some vendor-specific devices may expose too little information to be identified as printers.
-
-Select **Tìm máy in** or **Find printers** to browse IPP and AirPrint services on the local network. Select a result to open the system printer settings, inspect its host and queue, or copy its IPP address for manual setup. The search looks for advertised Bonjour services, so older printers that only expose raw TCP printing may need to be added by address in system settings.
-
-Select **Thiết lập** or **Set up** beside a USB printer to open the system's **Printers & Scanners** settings. After trying to add the printer, check the installed list or open the manufacturer's driver support page. The app links directly to recognized models and opens an official model search for other recognized manufacturers. The manufacturer page provides any compatible driver packages for your operating system.
-
-Select **Quản lý** or **Manage** beside an installed printer to rename it or make it your default. Windows can request administrator approval to rename a local queue. macOS changes the printer's display name while keeping its queue ID, and may require printer-administration permission. On both systems, the default selection applies to the current user.
-
-From the same dialog, select **In trang thử** or **Print test page** to send one test page to the selected queue. Windows requests its system test page. macOS prints the included text, line, and color samples. The app confirms that the job was submitted to the queue.
-
-Expand **Hàng đợi in** or **Print queue** to inspect active jobs, release a held job, or confirm cancellation of a selected job. macOS displays the current user's active jobs. Windows shows jobs visible to the current user, and the spooler controls permission to change them.
-
-To regenerate the platform icons from the printer artwork, run `npm run tauri icon -- app-icon.png`.
-
-Printer issues reported by Winspool or CUPS appear in the installed list. Open **Quản lý** or **Manage** to see suggested fixes, copy issue details, or search Google in the selected app language. The search includes the model or driver reported by the OS when available. Printers and drivers vary in how much status information they report.
-
-Enable **Thông báo lỗi máy in** or **Printer issue notifications** to check printer status every 15 seconds while NNPrinterTool is running, including when minimized. The app records the initial status and notifies you about newly reported issues. Desktop notification settings control whether an alert is displayed. Windows desktop alerts use the installed application.
-
-## GitHub Releases and updates
-
-The **Desktop checks** workflow compiles the app and runs Rust tests and Clippy on Windows x64, Apple Silicon, and Intel macOS. It runs on branch pushes and pull requests using the lockfiles and requires no signing credentials.
-
-The desktop release workflow builds Windows x64 and both Apple Silicon and Intel macOS bundles. It publishes a stable release once all three signed update artifacts are present. Builds made by the workflow check for updates when the app opens and every four hours while it runs. Installation starts when the user selects **Cập nhật và khởi động lại** or **Update and restart**.
-
-Use a public GitHub repository for the release endpoint. Generate an updater key pair with the Tauri signer, put the public key in the repository variable `TAURI_UPDATE_PUBLIC_KEY`, and store the private key and its password in `TAURI_SIGNING_PRIVATE_KEY` and `TAURI_SIGNING_PRIVATE_KEY_PASSWORD` secrets. Keep a backup of the signing key for future releases. Configure the macOS Developer ID certificate and notarization secrets listed in the workflow. The updater signature verifies the downloaded artifact and its declared version. Windows Authenticode signing can be configured separately for public distribution.
-
-For each release, update the version in `src-tauri/tauri.conf.json`, `src-tauri/Cargo.toml`, and `package.json`, refresh the lockfiles, and push the matching `vX.Y.Z` tag. Development builds omit the release endpoint.
-
-## Test with real printers
-
-Run these checks on Windows x64 and on Apple Silicon and Intel Macs. Use a spare print queue for rename and cancellation tests.
-
-| Scenario | Confirm |
+| Computer | Installer in GitHub Releases |
 | --- | --- |
-| USB setup | Plug in a printer with no installed queue. Confirm it appears under connected USB printers. Try the built-in setup and refresh the list. If setup fails, open the official driver page and verify the model and operating system before installing. |
-| Manage a queue | Rename the queue with Vietnamese characters, set it as default, and verify both changes in system settings. Confirm the test page prints. Hold a job in system settings, then resume it in the app. Check that canceling a separate job removes it from the queue. |
-| Diagnose an issue | Produce a recoverable fault such as an empty paper tray. Check the diagnosis in the app and confirm that the search includes the model and uses the selected language. With notifications enabled, verify that the first fault shows one alert when the window is minimized and that a new fault can alert after recovery. |
-| Network discovery | Advertise an IPP or AirPrint queue on the same network. Confirm that the app lists the correct host and queue path and that the copied address works in the system's Add Printer dialog. |
-| Language and updates | Start with fresh app data and confirm Vietnamese is selected. Switch to English and reopen the app. After installing a signed release, publish a newer signed release and confirm that the app offers the update, restarts into the new version, and keeps the selected language. |
+| 64-bit Windows (x64) | `NNPrinterTool_v…_windows-x64.exe` |
+| Apple Silicon Mac (M-series) | `NNPrinterTool_v…_macos-arm64.dmg` |
+| Intel Mac | `NNPrinterTool_v…_macos-x64.dmg` |
 
+Run the installer on Windows. On Mac, open the DMG and drag NNPrinterTool to **Applications**. The installer includes LibreOffice for local Office conversion. If you download an ad-hoc-signed macOS build, Gatekeeper may ask you to approve it in **System Settings > Privacy & Security**. [Apple’s instructions](https://support.apple.com/en-us/102445)
+
+### Connect and manage printers
+
+- Plug in a USB or USB-C printer, then choose **Set up** to open the operating system’s printer setup. If you still need a driver, open the recognized model’s official support page or the manufacturer’s search page from the app.
+- Use **Find printers** to discover advertised IPP and AirPrint queues on your local network. Inspect the queue, copy its IPP address or open system printer settings to add it.
+- Use **Manage** to rename a printer, set the current user’s default printer, or print a test page. Some changes require administrator permissions. On macOS, renaming preserves the queue ID.
+- Filter by color, monochrome or unknown capability. Set the capability yourself if the driver does not report it. Green ✓ means connected, red × means offline and yellow ▶ means printing.
+- Pin printers and drag to save their order. The installed list prioritizes connected direct printers ahead of network printers for unpinned queues. Quick Print uses recent usage for unpinned printers. Windows virtual queues such as Fax, Print to PDF, XPS and OneNote are hidden by default and appear last when shown.
+
+### Quick Print
+
+Select or drop one or more documents, pick a printer and drag to reorder the files. Select a file to preview it. Use zoom and page navigation to check the paper size, printable area, source page numbers and sheet faces. Quick Print submits separate jobs in the displayed order and lets you retry individual failures.
+
+Quick Print accepts PDF, UTF-8 text, JPEG, PNG, WebP, BMP, Word (`.doc`, `.docx`), Excel (`.xls`, `.xlsx`) and PowerPoint (`.ppt`, `.pptx`). Each file is limited to **96 MiB** and **150 pages**. NNPrinterTool warms up LibreOffice in the background and prioritizes Office files you drop during startup. Conversion stays on your computer. Excel uses the workbook’s print areas and pagination. Fonts, page breaks and complex layouts can differ from Microsoft Office.
+
+- Print all pages, odd pages, even pages or a custom selection. Enter `1,3,4` for individual pages or `1-4` for a range.
+- Set copies, collation, reverse order, paper, orientation, scaling, margins and pages per side. A4 is preferred when available. Duplex defaults on when supported. Trays, media types and quality options depend on the driver.
+- Document mode starts in black and white. On a color printer, Photo mode starts single-sided and offers fit or fill, media selection when available, and a file modification date stamp.
+- Save named presets per printer for paper size, color, duplex, tray and pages per side. Selecting a printer applies its default preset to the file list. You can adjust the resulting settings before printing.
+
+### Queues, diagnostics and updates
+
+The home page shows active and waiting jobs across printers. Cancel or resume jobs when the operating system allows it. The troubleshooting section appears for actionable issues such as paper jams or an empty tray. Copy the details or search Google with the printer model in your default browser. Printer issue notifications are on by default and can run while the window is minimized.
+
+On signed GitHub release builds, **Settings** lets you turn automatic update checks on or off, check manually, or install an available update and restart. With automatic checks enabled, the app checks on launch and every four hours.
+
+### Build from source
+
+Install Rust stable, Node.js 24 and the platform build tools. Windows uses MSVC and WebView2. macOS uses Xcode Command Line Tools. [Tauri prerequisites](https://v2.tauri.app/start/prerequisites/)
+
+```sh
+npm ci
+npm run tauri dev
+npm run prepare:office
+npm run tauri build -- --config src-tauri/office.generated.json --locked
+```
+
+Stage and bundle Office on the target operating system. Development builds can use an installed LibreOffice or an absolute `NNPRINTERTOOL_LIBREOFFICE` path to `soffice`. Local builds use no GitHub update channel by default. The TypeScript/Vite frontend is in `src/`, and the Rust/Tauri app and printer integrations are in `src-tauri/`.
+
+GitHub Actions checks Windows x64 and both Mac architectures. To release, update the version fields and lockfiles, add a matching `## vX.Y.Z` changelog section, and push that tag. The repository needs the `TAURI_UPDATE_PUBLIC_KEY` variable and the `TAURI_SIGNING_PRIVATE_KEY` and `TAURI_SIGNING_PRIVATE_KEY_PASSWORD` secrets. Keep the updater key and password for later releases. Set `APPLE_NOTARIZE=true` and the Apple secrets listed in the workflow for Developer ID signing and notarization. Otherwise the Mac builds use ad-hoc signing. [Release workflow](.github/workflows/release.yml)
+
+LibreOffice is bundled under its upstream licenses. [LibreOffice license and source information](src-tauri/office-notice.txt)

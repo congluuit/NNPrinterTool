@@ -13,21 +13,58 @@ permissions:
   contents: write
 
 jobs:
+  draft:
+    runs-on: ubuntu-latest
+    outputs:
+      release-id: ${{ steps.release.outputs.id }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Prepare the draft and changelog
+        id: release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        shell: bash
+        run: |
+          version=$(jq -r .version src-tauri/tauri.conf.json)
+          test "$GITHUB_REF_NAME" = "v$version"
+          awk -v heading="## $GITHUB_REF_NAME" '
+            $0 == heading { found=1; next }
+            found && /^## / { exit }
+            found { print }
+          ' CHANGELOG.md > release-notes.md
+          grep -q '[^[:space:]]' release-notes.md
+          find_release() {
+            gh api "repos/$GITHUB_REPOSITORY/releases?per_page=100" |
+              jq --arg tag "$GITHUB_REF_NAME" '[.[] | select(.tag_name == $tag)][0] // empty'
+          }
+          release=$(find_release)
+          if [ -z "$release" ]; then
+            gh release create "$GITHUB_REF_NAME" --verify-tag --draft \
+              --title "NNPrinterTool $GITHUB_REF_NAME" --notes-file release-notes.md
+            release=$(find_release)
+          fi
+          release_id=$(jq -er 'select(.draft) | .id' <<< "$release")
+          test -n "$release_id"
+          echo "id=$release_id" >> "$GITHUB_OUTPUT"
+
   build:
+    needs: draft
     strategy:
       fail-fast: false
-      max-parallel: 1
       matrix:
         include:
           - runner: windows-2025
             target: x86_64-pc-windows-msvc
             bundles: nsis
+            asset: windows-x64
           - runner: macos-15
             target: aarch64-apple-darwin
             bundles: app,dmg
+            asset: macos-arm64
           - runner: macos-15-intel
             target: x86_64-apple-darwin
             bundles: app,dmg
+            asset: macos-x64
     runs-on: ${{ matrix.runner }}
     steps:
       - uses: actions/checkout@v4
@@ -42,25 +79,25 @@ jobs:
         shell: bash
         env:
           UPDATE_PUBLIC_KEY: ${{ vars.TAURI_UPDATE_PUBLIC_KEY }}
+          APPLE_NOTARIZE: ${{ vars.APPLE_NOTARIZE }}
+          TAURI_SIGNING_PRIVATE_KEY: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY }}
         run: |
+          test -n "$TAURI_SIGNING_PRIVATE_KEY" || { echo '::error::Set TAURI_SIGNING_PRIVATE_KEY.'; exit 1; }
           node --input-type=module - <<'NODE'
-          import { readFileSync, writeFileSync } from "node:fs";
-          const { version } = JSON.parse(readFileSync("src-tauri/tauri.conf.json", "utf8"));
-          if (process.env.GITHUB_REF_NAME !== "v" + version) {
-            throw new Error("The tag must match the app version in src-tauri/tauri.conf.json.");
-          }
+          import { writeFileSync } from "node:fs";
           const pubkey = process.env.UPDATE_PUBLIC_KEY?.trim();
           if (!pubkey) throw new Error("Set the TAURI_UPDATE_PUBLIC_KEY repository variable.");
           const endpoint = "https://github.com/" + process.env.GITHUB_REPOSITORY + "/releases/latest/download/latest.json";
+          const adhoc = process.platform === "darwin" && process.env.APPLE_NOTARIZE !== "true";
           writeFileSync("src-tauri/release.generated.json", JSON.stringify({
-            bundle: { createUpdaterArtifacts: true },
+            bundle: { createUpdaterArtifacts: true, ...(adhoc ? { macOS: { signingIdentity: "-" } } : {}) },
             plugins: { updater: { pubkey, endpoints: [endpoint], requireSignedVersion: true } },
           }));
           NODE
-      - name: Verify signing credentials
+      - name: Verify Developer ID credentials
+        if: runner.os == 'macOS' && vars.APPLE_NOTARIZE == 'true'
         shell: bash
         env:
-          TAURI_SIGNING_PRIVATE_KEY: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY }}
           APPLE_CERTIFICATE: ${{ secrets.APPLE_CERTIFICATE }}
           APPLE_CERTIFICATE_PASSWORD: ${{ secrets.APPLE_CERTIFICATE_PASSWORD }}
           APPLE_SIGNING_IDENTITY: ${{ secrets.APPLE_SIGNING_IDENTITY }}
@@ -68,15 +105,25 @@ jobs:
           APPLE_PASSWORD: ${{ secrets.APPLE_PASSWORD }}
           APPLE_TEAM_ID: ${{ secrets.APPLE_TEAM_ID }}
         run: |
-          test -n "$TAURI_SIGNING_PRIVATE_KEY" || { echo '::error::Set TAURI_SIGNING_PRIVATE_KEY.'; exit 1; }
-          if [ "$RUNNER_OS" = macOS ]; then
-            for key in APPLE_CERTIFICATE APPLE_CERTIFICATE_PASSWORD APPLE_SIGNING_IDENTITY APPLE_ID APPLE_PASSWORD APPLE_TEAM_ID; do
-              test -n "${!key}" || { echo "::error::Set the $key secret for macOS signing and notarization."; exit 1; }
-            done
-          fi
+          for key in APPLE_CERTIFICATE APPLE_CERTIFICATE_PASSWORD APPLE_SIGNING_IDENTITY APPLE_ID APPLE_PASSWORD APPLE_TEAM_ID; do
+            test -n "${!key}" || { echo "::error::Set the $key secret for macOS signing and notarization."; exit 1; }
+          done
       - name: Stage the bundled Office converter
         run: npm run prepare:office -- ${{ matrix.target }}
-      - name: Build and upload signed updater artifacts
+      - name: Build default desktop bundles
+        if: runner.os != 'macOS' || vars.APPLE_NOTARIZE != 'true'
+        uses: tauri-apps/tauri-action@1deb371b0cd8bd54025b384f1cd735e725c4060f # v1
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          TAURI_SIGNING_PRIVATE_KEY: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY }}
+          TAURI_SIGNING_PRIVATE_KEY_PASSWORD: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY_PASSWORD }}
+        with:
+          releaseId: ${{ needs.draft.outputs.release-id }}
+          releaseAssetNamePattern: NNPrinterTool_${{ github.ref_name }}_${{ matrix.asset }}[ext]
+          uploadUpdaterJson: false
+          args: --target ${{ matrix.target }} --bundles ${{ matrix.bundles }} --config src-tauri/release.generated.json --config src-tauri/office.generated.json --locked
+      - name: Build notarized macOS bundles
+        if: runner.os == 'macOS' && vars.APPLE_NOTARIZE == 'true'
         uses: tauri-apps/tauri-action@1deb371b0cd8bd54025b384f1cd735e725c4060f # v1
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
@@ -89,12 +136,10 @@ jobs:
           APPLE_PASSWORD: ${{ secrets.APPLE_PASSWORD }}
           APPLE_TEAM_ID: ${{ secrets.APPLE_TEAM_ID }}
         with:
-          tagName: ${{ github.ref_name }}
-          releaseName: NNPrinterTool ${{ github.ref_name }}
-          releaseDraft: true
-          generateReleaseNotes: true
-          updaterJsonPreferNsis: true
-          args: --target ${{ matrix.target }} --bundles ${{ matrix.bundles }} --config src-tauri/release.generated.json --config src-tauri/office.generated.json
+          releaseId: ${{ needs.draft.outputs.release-id }}
+          releaseAssetNamePattern: NNPrinterTool_${{ github.ref_name }}_${{ matrix.asset }}[ext]
+          uploadUpdaterJson: false
+          args: --target ${{ matrix.target }} --bundles ${{ matrix.bundles }} --config src-tauri/release.generated.json --config src-tauri/office.generated.json --locked
 
   publish:
     runs-on: ubuntu-latest
@@ -102,40 +147,40 @@ jobs:
     env:
       GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
     steps:
-      - name: Verify all desktop targets and publish
+      - name: Verify installers and publish the signed update channel
         shell: bash
         run: |
           gh release view "$GITHUB_REF_NAME" --repo "$GITHUB_REPOSITORY" --json tagName,isDraft,assets > release.json
-          gh release download "$GITHUB_REF_NAME" --repo "$GITHUB_REPOSITORY" --pattern latest.json
+          gh release download "$GITHUB_REF_NAME" --repo "$GITHUB_REPOSITORY" --pattern '*.sig'
           node --input-type=module - <<'NODE'
           import { readFileSync, writeFileSync } from "node:fs";
-          const release = JSON.parse(readFileSync("release.json", "utf8"));
-          const manifest = JSON.parse(readFileSync("latest.json", "utf8"));
           const tag = process.env.GITHUB_REF_NAME;
-          if (!release.isDraft || release.tagName !== tag || "v" + manifest.version?.replace(/^v/, "") !== tag) {
-            throw new Error("Updater manifest and draft release must match the workflow tag.");
+          const release = JSON.parse(readFileSync("release.json", "utf8"));
+          if (!release.isDraft || release.tagName !== tag) {
+            throw new Error("Expected the draft release for " + tag);
           }
-          const assets = release.assets.filter(({ state, size }) => state === "uploaded" && size > 0);
-          const downloadPrefix = "https://github.com/" + process.env.GITHUB_REPOSITORY + "/releases/download/" + tag + "/";
-          const updateAssets = new Map();
-          for (const [target, update] of Object.entries(manifest.platforms ?? {})) {
-            const asset = assets.find(({ apiUrl, url }) => update?.url === apiUrl || update?.url === url);
-            if (typeof update?.signature !== "string" || !update.signature.trim() ||
-                !asset?.url.startsWith(downloadPrefix) ||
-                !assets.some(({ name }) => name === asset.name + ".sig")) {
-              throw new Error("Missing signed update artifact in the draft release for " + target);
+          const assets = new Set(release.assets.filter((asset) => asset.state === "uploaded" && asset.size > 0).map((asset) => asset.name));
+          const targets = [
+            ["windows-x86_64", "windows-x64", ".exe", ".exe"],
+            ["darwin-aarch64", "macos-arm64", ".dmg", ".app.tar.gz"],
+            ["darwin-x86_64", "macos-x64", ".dmg", ".app.tar.gz"],
+          ];
+          const platforms = {};
+          for (const [key, target, installer, artifact] of targets) {
+            const basename = "NNPrinterTool_" + tag + "_" + target;
+            const updateFile = basename + artifact;
+            const signatureFile = updateFile + ".sig";
+            for (const name of [basename + installer, updateFile, signatureFile]) {
+              if (!assets.has(name)) throw new Error("Missing release asset " + name);
             }
-            update.url = asset.url;
-            updateAssets.set(target, asset.name);
+            const signature = readFileSync(signatureFile, "utf8").trim();
+            if (!signature) throw new Error("Empty update signature for " + key);
+            platforms[key] = {
+              signature,
+              url: "https://github.com/" + process.env.GITHUB_REPOSITORY + "/releases/download/" + tag + "/" + updateFile,
+            };
           }
-          const windows = updateAssets.get("windows-x86_64");
-          const appleSilicon = updateAssets.get("darwin-aarch64");
-          const intel = updateAssets.get("darwin-x86_64");
-          if (!windows?.endsWith(".exe") || !appleSilicon?.endsWith(".app.tar.gz") ||
-              !intel?.endsWith(".app.tar.gz") || appleSilicon === intel) {
-            throw new Error("Expected distinct Windows x64, Apple Silicon and Intel updater artifacts.");
-          }
-          writeFileSync("latest.json", JSON.stringify(manifest, null, 2) + "\n");
+          writeFileSync("latest.json", JSON.stringify({ version: tag.slice(1), platforms }, null, 2) + "\n");
           NODE
           gh release upload "$GITHUB_REF_NAME" --repo "$GITHUB_REPOSITORY" latest.json --clobber
           gh release edit "$GITHUB_REF_NAME" --repo "$GITHUB_REPOSITORY" --draft=false --latest
