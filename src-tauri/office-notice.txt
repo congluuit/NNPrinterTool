@@ -1,0 +1,7 @@
+NNPrinterTool includes unmodified LibreOffice 26.8.3 binaries from The Document Foundation.
+LibreOffice incorporates code covered by the Mozilla Public License 2.0, the GNU Lesser General Public License 3.0 and other licenses.
+The original license texts and third-party notices are retained in the included LibreOffice archive.
+
+Licenses: https://www.libreoffice.org/licenses/
+Corresponding source code (LibreOffice core, dictionaries, help and translations): https://download.documentfoundation.org/libreoffice/src/26.8.3/
+Source archive mirror: https://downloadarchive.documentfoundation.org/libreoffice/old/26.8.3.1/src/

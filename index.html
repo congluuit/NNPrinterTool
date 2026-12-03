@@ -1,0 +1,328 @@
+<!doctype html>
+<html lang="vi">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>NNPrinterTool</title>
+    <script type="module" src="/src/main.ts"></script>
+  </head>
+  <body>
+    <header class="app-bar">
+      <div class="bar-content">
+        <span class="wordmark"><img src="/app-icon.png" width="34" height="34" alt="" />NNPrinterTool</span>
+        <button id="settings-open" type="button">Cài đặt</button>
+      </div>
+    </header>
+    <main class="dashboard">
+      <div class="page-heading">
+        <h1 id="page-title">Máy in</h1>
+        <button id="refresh" type="button">Làm mới</button>
+      </div>
+      <aside id="update-banner" class="update-banner" aria-label="NNPrinterTool" hidden>
+        <p id="update-status" role="status"></p>
+        <button id="update-install" type="button"></button>
+      </aside>
+      <section class="quick-start" id="quick-start" aria-labelledby="quick-heading">
+        <div class="quick-intro">
+          <span class="section-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M6 8V3h12v5M6 17H4a2 2 0 0 1-2-2v-4a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v4a2 2 0 0 1-2 2h-2M6 14h12v7H6zM6 12h.01"/></svg></span>
+          <div>
+            <h2 id="quick-heading">In nhanh</h2>
+            <p id="quick-drop"></p>
+            <p id="quick-formats"></p>
+          </div>
+        </div>
+        <button class="primary-button" id="quick-pick" type="button">Chọn tài liệu</button>
+        <input id="quick-file" type="file" hidden multiple accept=".pdf,.doc,.docx,.xls,.xlsx,.ppt,.pptx,.txt,.png,.jpg,.jpeg,.webp,.bmp" />
+        <p id="quick-home-status" role="status" hidden></p>
+      </section>
+      <section id="home-print-queue" class="home-print-queue" aria-labelledby="home-jobs-title" hidden>
+        <div class="network-header section-header">
+          <div class="section-title">
+            <span class="section-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M3 7h12M3 12h9M3 17h7"/><circle cx="17.5" cy="16.5" r="4.5"/><path d="M17.5 14v2.7l1.7 1"/></svg></span>
+            <h2 id="home-jobs-title" tabindex="-1">Hàng đợi in</h2>
+          </div>
+          <button id="home-jobs-refresh" type="button"></button>
+        </div>
+        <p id="home-jobs-notice" class="panel-message" role="status"></p>
+        <div id="home-jobs-counts" class="home-job-counts" role="status"></div>
+        <div id="home-jobs-list"></div>
+      </section>
+      <section id="home-printer-help" class="home-printer-help" aria-labelledby="home-help-title" hidden>
+        <div class="network-header section-header">
+          <div class="section-title">
+            <span class="section-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M11 4 2.7 19h18.6L13 4a1.2 1.2 0 0 0-2 0ZM12 9v4m0 3h.01"/></svg></span>
+            <h2 id="home-help-title"></h2>
+          </div>
+        </div>
+        <div id="home-help-list"></div>
+        <p id="home-help-error" class="panel-message error" role="status" hidden></p>
+      </section>
+      <section class="installed-section" aria-labelledby="installed-title">
+        <div class="network-header section-header">
+          <div class="section-title">
+            <span class="section-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M7 4h10v5H7zM7 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-3M7 15h10v6H7zM6 12h.01"/></svg></span>
+            <h2 id="installed-title" tabindex="-1">Máy in đã cài đặt</h2>
+          </div>
+        </div>
+        <fieldset id="printer-type" class="type-filter">
+          <legend id="printer-type-label">Loại máy in</legend>
+          <div class="type-options">
+            <label class="type-option"><input name="printer-type" type="radio" value="all" checked /><span class="type-option-face"><span data-type-label="all"></span></span></label>
+            <label class="type-option"><input name="printer-type" type="radio" value="color" /><span class="type-option-face"><span class="type-icon" data-kind="color" aria-hidden="true"></span><span data-type-label="color"></span></span></label>
+            <label class="type-option"><input name="printer-type" type="radio" value="mono" /><span class="type-option-face"><span class="type-icon" data-kind="mono" aria-hidden="true"></span><span data-type-label="mono"></span></span></label>
+            <label class="type-option"><input name="printer-type" type="radio" value="unknownShort" /><span class="type-option-face"><span class="type-icon" data-kind="unknownShort" aria-hidden="true">?</span><span data-type-label="unknownShort"></span></span></label>
+          </div>
+        </fieldset>
+        <p id="management-result" class="management-result" role="status" hidden></p>
+        <div id="installed" aria-live="polite"></div>
+      </section>
+      <section class="usb-section" aria-labelledby="usb-title">
+        <div class="network-header section-header">
+          <div class="section-title">
+            <span class="section-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 21V4m-3 3 3-3 3 3M12 16l-5-4V9m5 4 5-3V6"/><circle cx="12" cy="21" r="1.5"/><circle cx="7" cy="8" r="1.5"/><path d="M15.5 3h3v3h-3z"/></svg></span>
+            <h2 id="usb-title">Máy in kết nối qua USB</h2>
+          </div>
+        </div>
+        <div id="usb" aria-live="polite"></div>
+      </section>
+      <section id="network-printers" aria-labelledby="network-title" hidden>
+        <div class="network-header section-header">
+          <div class="section-title">
+            <span class="section-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M3 8a14 14 0 0 1 18 0M6 12a9 9 0 0 1 12 0m-9 4a4.5 4.5 0 0 1 6 0m-3 4h.01"/></svg></span>
+            <h2 id="network-title"></h2>
+          </div>
+          <button id="network-discover" type="button"></button>
+        </div>
+        <p id="network-status" class="panel-message" role="status"></p>
+        <ul id="network-results" class="printers"></ul>
+      </section>
+    </main>
+    <dialog id="app-settings" aria-labelledby="settings-title">
+      <div class="setup-header">
+        <h2 id="settings-title">Cài đặt</h2>
+        <form method="dialog"><button id="settings-close" type="submit"></button></form>
+      </div>
+      <div class="settings-body">
+        <div class="settings-row">
+          <label id="language-label" for="language">Ngôn ngữ</label>
+          <select id="language" autofocus>
+            <option value="vi" lang="vi">Tiếng Việt</option>
+            <option value="en" lang="en">English</option>
+          </select>
+        </div>
+        <div id="printer-alerts" class="settings-row" hidden>
+          <div><label id="printer-alerts-label" for="printer-alerts-toggle"></label>
+            <p id="printer-alerts-hint"></p>
+            <p id="printer-alerts-error" class="error" role="status"></p></div>
+          <input class="switch" role="switch" type="checkbox" id="printer-alerts-toggle" aria-describedby="printer-alerts-hint" />
+        </div>
+        <div id="settings-system-printers" class="settings-row" hidden>
+          <div><label id="settings-system-printers-label" for="settings-show-system"></label><p id="settings-system-printers-hint"></p></div>
+          <input class="switch" role="switch" type="checkbox" id="settings-show-system" aria-describedby="settings-system-printers-hint" />
+        </div>
+        <div class="settings-row">
+          <div><label id="settings-auto-label" for="settings-auto"></label><p id="settings-auto-hint"></p></div>
+          <input class="switch" role="switch" type="checkbox" id="settings-auto" aria-describedby="settings-auto-hint" />
+        </div>
+        <div class="settings-release">
+          <h3 id="settings-update-title"></h3>
+          <p id="settings-version"></p>
+          <p id="settings-update-status" role="status"></p>
+          <div class="quick-actions">
+            <button id="settings-update-check" type="button"></button>
+            <button id="settings-update-install" type="button" class="primary-button" hidden></button>
+          </div>
+        </div>
+      </div>
+    </dialog>
+    <dialog id="quick-print" class="quick-dialog" aria-labelledby="quick-title">
+      <div class="setup-header">
+        <div><h2 id="quick-title"></h2><p id="quick-filename"></p></div>
+        <div class="quick-actions">
+          <button id="quick-change" type="button"></button>
+          <button id="quick-close" type="button"></button>
+        </div>
+      </div>
+      <div class="quick-workspace">
+        <section class="quick-preview" aria-labelledby="quick-preview-title">
+          <div class="preview-heading"><h3 id="quick-preview-title"></h3><span id="quick-stock"></span></div>
+          <div id="quick-paper-viewport" class="quick-paper" tabindex="0" aria-labelledby="quick-preview-title">
+            <div id="quick-canvas" class="quick-paper-stage"></div>
+          </div>
+          <div class="preview-progress-slot">
+            <div id="quick-preview-progress" role="progressbar" hidden><span></span></div>
+          </div>
+          <p id="quick-preview-status" role="status"></p>
+          <div class="quick-nav">
+            <button id="quick-prev" type="button">‹</button>
+            <span id="quick-side" aria-live="polite"></span>
+            <button id="quick-next" type="button">›</button>
+          </div>
+          <div class="quick-zoom">
+            <button id="quick-zoom-out" type="button" disabled>−</button>
+            <button id="quick-zoom-fit" type="button" disabled></button>
+            <output id="quick-zoom-value" aria-live="polite">100%</output>
+            <button id="quick-zoom-in" type="button" disabled>+</button>
+          </div>
+          <p id="quick-page-map" class="page-map" aria-live="polite"></p>
+          <p id="quick-output-meta" class="page-map"></p>
+        </section>
+        <form id="quick-form" novalidate>
+          <div id="quick-settings-scroll" tabindex="0" aria-labelledby="quick-settings-title">
+          <section id="quick-batch" class="quick-batch" aria-labelledby="quick-batch-title" hidden>
+            <h3 id="quick-batch-title"></h3>
+            <p id="quick-batch-hint"></p>
+            <ol id="quick-batch-list"></ol>
+          </section>
+          <fieldset id="quick-fields">
+            <legend id="quick-settings-title"></legend>
+            <label><span id="quick-printer-label"></span><select id="quick-printer"></select></label>
+            <details class="quick-presets">
+              <summary id="quick-presets-title"></summary>
+              <label><span id="quick-preset-label"></span><select id="quick-preset"></select></label>
+              <div class="preset-actions">
+                <label><span id="quick-preset-name-label"></span><input id="quick-preset-name" maxlength="60" autocomplete="off" /></label>
+                <button id="quick-preset-save" type="button"></button>
+                <button id="quick-preset-delete" type="button"></button>
+              </div>
+              <button id="quick-preset-default" class="preset-default" type="button"></button>
+              <p id="quick-preset-status" class="quick-hint" role="status" hidden></p>
+              <button id="quick-preset-accept" type="button" hidden></button>
+            </details>
+            <label id="quick-purpose-field" hidden><span id="quick-purpose-label"></span><select id="quick-purpose"></select></label>
+            <button id="quick-retry" type="button" hidden></button>
+            <div class="quick-grid">
+              <label><span id="quick-paper-label"></span><select id="quick-paper"></select></label>
+              <label><span id="quick-orientation-label"></span><select id="quick-orientation"></select></label>
+              <label id="quick-color-field"><span id="quick-color-label"></span><select id="quick-color"></select></label>
+              <label><span id="quick-duplex-label"></span><select id="quick-duplex"></select></label>
+              <label><span id="quick-copies-label"></span><input id="quick-copies" type="number" min="1" step="1" value="1" /></label>
+            </div>
+            <div id="quick-range-field" class="quick-range-field">
+              <label><span id="quick-range-label"></span><select id="quick-page-selection" aria-describedby="quick-range-count"></select></label>
+              <label id="quick-custom-field" hidden><span id="quick-custom-label"></span>
+                <input id="quick-range" type="text" aria-describedby="quick-range-hint quick-range-count" placeholder="1, 3, 4" spellcheck="false" />
+              </label>
+              <p class="quick-hint" id="quick-range-hint" hidden></p>
+              <p class="quick-hint" id="quick-range-count"></p>
+            </div>
+            <div id="quick-photo-fields" class="photo-fields" hidden>
+              <label><span id="quick-photo-layout-label"></span><select id="quick-photo-layout"></select></label>
+              <label id="quick-media-type-field" hidden><span id="quick-media-type-label"></span><select id="quick-media-type"></select></label>
+              <label class="photo-date"><input class="switch" role="switch" id="quick-photo-date" type="checkbox" /><span id="quick-photo-date-label"></span></label>
+            </div>
+            <div class="quick-checks">
+              <label><input class="switch" role="switch" id="quick-collate" type="checkbox" checked /><span id="quick-collate-label"></span></label>
+              <label><input class="switch" role="switch" id="quick-reverse" type="checkbox" /><span id="quick-reverse-label"></span></label>
+            </div>
+            <details class="quick-more">
+              <summary id="quick-advanced"></summary>
+              <div class="quick-grid">
+                <label class="document-setting"><span id="quick-scaling-label"></span><select id="quick-scaling"></select></label>
+                <label class="document-setting"><span id="quick-margin-label"></span><input id="quick-margin" type="number" min="0" max="40" step="1" value="10" /></label>
+                <label class="document-setting"><span id="quick-pages-label"></span><select id="quick-pages"></select></label>
+                <label><span id="quick-tray-label"></span><select id="quick-tray"></select></label>
+                <label><span id="quick-quality-label"></span><select id="quick-quality"></select></label>
+              </div>
+            </details>
+          </fieldset>
+          </div>
+          <footer class="quick-footer">
+            <p id="quick-summary"></p>
+            <p id="quick-job-status" role="status" hidden></p>
+            <div id="quick-office-actions" class="quick-actions" hidden>
+              <button id="quick-office-retry" type="button"></button>
+            </div>
+            <button type="submit" id="quick-submit" class="primary-button" disabled></button>
+          </footer>
+        </form>
+      </div>
+    </dialog>
+    <dialog id="printer-setup" aria-labelledby="setup-title">
+      <div class="setup-header">
+        <h2 id="setup-title"></h2>
+        <form method="dialog"><button id="setup-close" type="submit"></button></form>
+      </div>
+      <div class="setup-content">
+        <p id="setup-printer" class="setup-printer"></p>
+        <p id="setup-hardware" class="usb-id"></p>
+        <p id="setup-instructions"></p>
+        <button id="setup-system" class="primary-button" type="button" autofocus></button>
+        <p id="setup-system-status" class="setup-status" role="status" hidden></p>
+        <div id="setup-next" class="setup-next" hidden>
+          <button id="setup-recheck" type="button"></button>
+          <button id="setup-fallback" type="button" aria-expanded="false" aria-controls="setup-driver"></button>
+        </div>
+        <div id="setup-driver" class="setup-driver" hidden>
+          <h3 id="setup-driver-title" tabindex="-1"></h3>
+          <p id="setup-driver-instructions"></p>
+          <button id="setup-support" type="button" hidden></button>
+          <p id="setup-driver-status" class="setup-status error" role="status" hidden></p>
+        </div>
+      </div>
+    </dialog>
+    <dialog id="network-setup" aria-labelledby="network-setup-title">
+      <div class="setup-header">
+        <h2 id="network-setup-title"></h2>
+        <form method="dialog"><button id="network-close" type="submit"></button></form>
+      </div>
+      <div class="setup-content">
+        <p id="network-name" class="setup-printer"></p>
+        <p id="network-instructions"></p>
+        <button id="network-settings" class="primary-button" type="button" autofocus></button>
+        <dl id="network-address" class="network-address"></dl>
+        <div class="network-actions">
+          <button id="network-copy" type="button"></button>
+          <button id="network-recheck" type="button"></button>
+        </div>
+        <p id="network-setup-status" class="setup-status" role="status"></p>
+      </div>
+    </dialog>
+    <dialog id="printer-management" aria-labelledby="manage-title">
+      <div class="setup-header">
+        <h2 id="manage-title"></h2>
+        <form method="dialog"><button id="manage-close" type="submit"></button></form>
+      </div>
+      <div class="setup-content">
+        <p id="manage-printer" class="setup-printer"></p>
+        <div id="manage-color-preference" class="manage-color-preference" hidden>
+          <label id="manage-color-label" for="manage-color"></label>
+          <select id="manage-color" aria-describedby="manage-color-hint"></select>
+          <p id="manage-color-hint"></p>
+        </div>
+        <form id="rename-form" class="rename-form">
+          <label id="rename-label" for="rename-name"></label>
+          <div class="rename-actions">
+            <input id="rename-name" type="text" required autocomplete="off" autofocus />
+            <button id="rename-submit" type="submit"></button>
+          </div>
+        </form>
+        <p id="rename-unavailable" hidden></p>
+        <div class="management-default">
+          <p id="manage-current-default" hidden></p>
+          <button id="manage-set-default" class="primary-button" type="button"></button>
+        </div>
+        <div class="management-test">
+          <button id="manage-test-page" type="button"></button>
+          <p id="manage-test-status" class="setup-status" role="status" hidden></p>
+        </div>
+        <details id="manage-jobs" class="setup-driver job-queue">
+          <summary id="jobs-title"></summary>
+          <button id="jobs-refresh" type="button"></button>
+          <p id="jobs-status" class="setup-status" role="status"></p>
+          <ul id="jobs-list" class="job-list"></ul>
+        </details>
+        <div id="manage-diagnostics" class="setup-driver" hidden>
+          <h3 id="diagnostics-title"></h3>
+          <label id="diagnostics-model-label" for="diagnostics-model"></label>
+          <input id="diagnostics-model" type="text" maxlength="160" autocomplete="off" />
+          <ul id="diagnostic-issues" class="diagnostic-issues"></ul>
+          <button id="copy-diagnostics" type="button"></button>
+          <p id="diagnostic-status" role="status" class="setup-status" hidden></p>
+        </div>
+        <p id="manage-error" class="setup-status error" role="alert" hidden></p>
+        <button id="manage-settings" class="manage-settings" type="button" hidden></button>
+      </div>
+    </dialog>
+  </body>
+</html>

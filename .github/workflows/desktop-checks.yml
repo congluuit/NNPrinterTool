@@ -1,0 +1,52 @@
+name: Desktop checks
+
+on:
+  push:
+    branches: ['**']
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  verify:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - runner: windows-2025
+            target: x86_64-pc-windows-msvc
+          - runner: macos-15
+            target: aarch64-apple-darwin
+          - runner: macos-15-intel
+            target: x86_64-apple-darwin
+    name: ${{ matrix.target }}
+    runs-on: ${{ matrix.runner }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - name: Install Rust tools
+        shell: bash
+        run: |
+          rustup target add ${{ matrix.target }}
+          rustup component add rustfmt clippy
+      - run: npm ci
+      - name: Compile the desktop app
+        run: npm run tauri build -- --debug --ci --no-bundle --target ${{ matrix.target }} -- --locked
+      - name: Check Rust formatting
+        working-directory: src-tauri
+        run: cargo fmt --check
+      - name: Run native tests
+        working-directory: src-tauri
+        run: cargo test --locked --target ${{ matrix.target }}
+      - name: Run Clippy
+        working-directory: src-tauri
+        run: cargo clippy --locked --target ${{ matrix.target }} --all-targets -- -D warnings

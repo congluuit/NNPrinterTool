@@ -1,0 +1,48 @@
+export type PrinterIssue = "jam" | "paper" | "cover" | "ink" | "inkLow" | "outputFull" | "offline" | "paused" | "error";
+
+export const diagnosticCopy = {
+  vi: {
+    title: "Lỗi và cách xử lý",
+    model: "Mẫu máy hoặc trình điều khiển",
+    searchModel: "Mẫu máy dùng để tìm kiếm",
+    searchModelHint: "Ví dụ Epson L3250",
+    search: "Tìm cách xử lý trên Google",
+    searchError: "Không mở được trình duyệt.",
+    copy: "Sao chép thông tin lỗi",
+    copied: "Đã sao chép thông tin lỗi.",
+    copyError: "Không sao chép được thông tin lỗi.",
+    issues: {
+      jam: ["Kẹt giấy", "Dừng in và lấy giấy kẹt theo hướng dẫn của hãng. Kiểm tra xem còn mảnh giấy nào trước khi in lại."],
+      paper: ["Lỗi nạp giấy", "Nạp đúng khổ giấy, chỉnh thanh dẫn giấy và kiểm tra khay mà lệnh in sử dụng."],
+      cover: ["Nắp máy đang mở", "Đóng kín nắp máy và kiểm tra hộp mực đã lắp đúng vị trí."],
+      ink: ["Hết mực", "Thay hộp mực hoặc nạp loại mực phù hợp với mẫu máy theo hướng dẫn của hãng."],
+      inkLow: ["Sắp hết mực", "Kiểm tra mức mực trên máy in và chuẩn bị mực thay thế nếu cần."],
+      outputFull: ["Khay giấy ra đã đầy", "Lấy bớt giấy khỏi khay đầu ra rồi thử tiếp tục in."],
+      offline: ["Máy in ngoại tuyến", "Kiểm tra nguồn. Cắm lại cáp USB hoặc xác nhận máy in và máy tính đang dùng cùng mạng."],
+      paused: ["Đang tạm dừng in", "Mở hàng đợi trong cài đặt máy in và chọn tiếp tục in."],
+      error: ["Máy in báo lỗi", "Xem mã lỗi trên màn hình máy in và kiểm tra hàng đợi để xác định lệnh in nào đang bị chặn."],
+    },
+  },
+  en: {
+    title: "Printer issues and fixes",
+    model: "Model or driver",
+    searchModel: "Printer model for search",
+    searchModelHint: "For example, Epson L3250",
+    search: "Search Google for a fix",
+    searchError: "Couldn’t open your browser.",
+    copy: "Copy issue details",
+    copied: "Issue details copied.",
+    copyError: "Couldn’t copy issue details.",
+    issues: {
+      jam: ["Paper jam", "Stop printing and remove the jammed paper as directed by the manufacturer. Check for torn pieces before printing again."],
+      paper: ["Paper feed problem", "Load the correct paper size, adjust the guides, and check which tray the print job is using."],
+      cover: ["Cover open", "Close the cover firmly and check that the cartridges are seated properly."],
+      ink: ["Out of ink or toner", "Replace or refill the ink or toner with the type recommended for this printer."],
+      inkLow: ["Low ink or toner", "Check the supply level on the printer and get a replacement if needed."],
+      outputFull: ["Output tray full", "Remove paper from the output tray, then try resuming printing."],
+      offline: ["Printer offline", "Check the power. Reconnect the USB cable or confirm the printer and computer are on the same network."],
+      paused: ["Printing paused", "Open the print queue in printer settings and select Resume."],
+      error: ["Printer error", "Check the printer display for an error code and look in the print queue for a blocked job."],
+    },
+  },
+} as const;
