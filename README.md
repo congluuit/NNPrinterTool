@@ -1,6 +1,24 @@
 # NNPrinterTool
 
-[Tiếng Việt](#tiếng-việt) · [English](#english) · [Tải / Download](https://github.com/congluuit/NNPrinterTool/releases/latest) · [Changelog](CHANGELOG.md)
+> Quản lý máy in USB và máy in mạng, xem trước và in tài liệu Office, PDF hoặc ảnh trên Windows và macOS.
+
+[![Tauri 2](https://img.shields.io/badge/Tauri-2-24C8DB?logo=tauri&logoColor=white)](#công-nghệ) [![Rust](https://img.shields.io/badge/Backend-Rust-934B34?logo=rust&logoColor=white)](#công-nghệ) [![TypeScript](https://img.shields.io/badge/Frontend-TypeScript-3178C6?logo=typescript&logoColor=white)](#công-nghệ)
+
+[![Tải bộ cài](https://img.shields.io/badge/T%E1%BA%A3i%20b%E1%BB%99%20c%C3%A0i-GitHub%20Releases-176554?style=for-the-badge&logo=github)](https://github.com/congluuit/NNPrinterTool/releases/latest)
+
+[Hướng dẫn cài đặt](#tải-và-cài-đặt) · [English](#english) · [Changelog](CHANGELOG.md)
+
+---
+
+<p align="center">
+  <img src="docs/screenshots/dashboard-vi.png" width="900" alt="Trang chính NNPrinterTool bằng tiếng Việt với danh sách máy in, hàng đợi và In nhanh">
+</p>
+
+<p align="center">
+  <a href="#in-nhanh">Xem giao diện In nhanh</a> · <a href="#tải-và-cài-đặt">Chọn bộ cài cho máy của bạn</a>
+</p>
+
+---
 
 ## Tiếng Việt
 
@@ -8,11 +26,13 @@ NNPrinterTool là ứng dụng desktop quản lý máy in và in nhanh trên Win
 
 ### Tải và cài đặt
 
+**[Mở trang tải bản mới nhất](https://github.com/congluuit/NNPrinterTool/releases/latest)**, kéo xuống mục **Assets** và chọn tệp bên dưới. Các nút tải trực tiếp trỏ tới bản 0.1.0.
+
 | Máy tính | Bộ cài trên GitHub Releases |
 | --- | --- |
-| Windows 64-bit (x64) | `NNPrinterTool_v…_windows-x64.exe` |
-| Mac dùng Apple Silicon (M-series) | `NNPrinterTool_v…_macos-arm64.dmg` |
-| Mac dùng Intel | `NNPrinterTool_v…_macos-x64.dmg` |
+| Windows 64-bit (x64) | [Tải / Download .exe](https://github.com/congluuit/NNPrinterTool/releases/download/v0.1.0/NNPrinterTool_v0.1.0_windows-x64.exe) |
+| Mac dùng Apple Silicon (M-series) | [Tải / Download .dmg](https://github.com/congluuit/NNPrinterTool/releases/download/v0.1.0/NNPrinterTool_v0.1.0_macos-arm64.dmg) |
+| Mac dùng Intel | [Tải / Download .dmg](https://github.com/congluuit/NNPrinterTool/releases/download/v0.1.0/NNPrinterTool_v0.1.0_macos-x64.dmg) |
 
 Mở bộ cài trên Windows. Trên Mac, mở DMG rồi kéo NNPrinterTool vào **Applications**. Bộ cài đầy đủ đã có LibreOffice để chuyển đổi tài liệu ngay trên máy. Với bản macOS ký ad hoc, Gatekeeper có thể yêu cầu bạn xác nhận mở ứng dụng trong **Cài đặt hệ thống > Quyền riêng tư & Bảo mật**. [Hướng dẫn của Apple](https://support.apple.com/en-us/102445)
 
@@ -32,6 +52,8 @@ Danh sách hỗ trợ lọc máy **In màu**, **Đen trắng** và **Chưa rõ**
 | ▶ Vàng | Đang in |
 
 ### In nhanh
+
+![Hộp thoại In nhanh của NNPrinterTool với bản xem trước và cài đặt in](docs/screenshots/quick-print-vi.png)
 
 1. Bấm **Chọn tài liệu** hoặc kéo thả các tệp vào cửa sổ. Chọn máy in và kéo thả các tệp để đổi thứ tự.
 2. Chọn tệp cần xem. Dùng nút chuyển mặt và phóng to, thu nhỏ để kiểm tra vùng in, khổ giấy, trang nguồn và mặt trước hoặc sau.
@@ -56,6 +78,16 @@ Giới hạn mỗi tệp là **96 MiB** và **150 trang**. App khởi tạo Libr
 - **Lỗi và cách xử lý** xuất hiện khi máy báo lỗi cần xử lý, ví dụ kẹt giấy hoặc hết giấy. Trong **Quản lý**, bạn có thể sao chép chi tiết hoặc tìm lỗi trên Google bằng trình duyệt mặc định. App dùng model hoặc driver hệ điều hành báo và cho phép chỉnh model dùng để tìm kiếm.
 - **Thông báo lỗi máy in** mặc định bật. App kiểm tra trong lúc đang chạy, kể cả khi thu nhỏ. Hệ điều hành quyết định việc hiển thị thông báo desktop.
 - **Tự kiểm tra cập nhật** có thể bật hoặc tắt trong **Cài đặt**. Bản phát hành có kênh cập nhật GitHub kiểm tra lúc mở và mỗi bốn giờ khi bật. App kiểm tra chữ ký bản cập nhật và cài khi bạn chọn **Cập nhật và khởi động lại**.
+
+### Công nghệ
+
+| Thành phần | Công nghệ |
+| --- | --- |
+| Ứng dụng desktop | Tauri 2 kết nối giao diện WebView với các lệnh Rust |
+| Giao diện | TypeScript, HTML và CSS, đóng gói bằng Vite |
+| Tích hợp máy in | Winspool trên Windows, CUPS và PrintCore trên macOS, nusb cho USB, mDNS/DNS-SD để tìm máy IPP và AirPrint |
+| Xem trước | PDF.js dựng các trang trên canvas. LibreOffice chạy ngầm để chuyển tệp Office sang PDF ngay trên máy |
+| Phát hành | GitHub Actions tạo bộ cài NSIS và DMG. Tauri Updater xác minh chữ ký của gói cập nhật |
 
 ### Chạy từ mã nguồn
 
@@ -94,11 +126,13 @@ NNPrinterTool is a desktop app for managing printers and printing documents on W
 
 ### Download and install
 
+**[Open the latest release](https://github.com/congluuit/NNPrinterTool/releases/latest)**, scroll to **Assets**, and choose the installer below. The direct links point to version 0.1.0.
+
 | Computer | Installer in GitHub Releases |
 | --- | --- |
-| 64-bit Windows (x64) | `NNPrinterTool_v…_windows-x64.exe` |
-| Apple Silicon Mac (M-series) | `NNPrinterTool_v…_macos-arm64.dmg` |
-| Intel Mac | `NNPrinterTool_v…_macos-x64.dmg` |
+| 64-bit Windows (x64) | [Tải / Download .exe](https://github.com/congluuit/NNPrinterTool/releases/download/v0.1.0/NNPrinterTool_v0.1.0_windows-x64.exe) |
+| Apple Silicon Mac (M-series) | [Tải / Download .dmg](https://github.com/congluuit/NNPrinterTool/releases/download/v0.1.0/NNPrinterTool_v0.1.0_macos-arm64.dmg) |
+| Intel Mac | [Tải / Download .dmg](https://github.com/congluuit/NNPrinterTool/releases/download/v0.1.0/NNPrinterTool_v0.1.0_macos-x64.dmg) |
 
 Run the installer on Windows. On Mac, open the DMG and drag NNPrinterTool to **Applications**. The installer includes LibreOffice for local Office conversion. If you download an ad-hoc-signed macOS build, Gatekeeper may ask you to approve it in **System Settings > Privacy & Security**. [Apple’s instructions](https://support.apple.com/en-us/102445)
 
@@ -126,6 +160,16 @@ Quick Print accepts PDF, UTF-8 text, JPEG, PNG, WebP, BMP, Word (`.doc`, `.docx`
 The home page shows active and waiting jobs across printers. Cancel or resume jobs when the operating system allows it. The troubleshooting section appears for actionable issues such as paper jams or an empty tray. Copy the details or search Google with the printer model in your default browser. Printer issue notifications are on by default and can run while the window is minimized.
 
 On signed GitHub release builds, **Settings** lets you turn automatic update checks on or off, check manually, or install an available update and restart. With automatic checks enabled, the app checks on launch and every four hours.
+
+### Technology stack
+
+| Layer | Technology |
+| --- | --- |
+| Desktop app | Tauri 2 connects the WebView UI to Rust commands |
+| Frontend | TypeScript, HTML and CSS, built with Vite |
+| Printer integration | Winspool on Windows, CUPS and PrintCore on macOS, nusb for USB, and mDNS/DNS-SD for IPP and AirPrint discovery |
+| Preview | PDF.js renders pages to canvas. Bundled headless LibreOffice converts Office files to PDF locally |
+| Delivery | GitHub Actions builds NSIS and DMG installers. Tauri Updater verifies update package signatures |
 
 ### Build from source
 
