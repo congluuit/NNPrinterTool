@@ -128,7 +128,7 @@ jobs:
           TAURI_SIGNING_PRIVATE_KEY_PASSWORD: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY_PASSWORD }}
         with:
           releaseId: ${{ needs.draft.outputs.release-id }}
-          releaseAssetNamePattern: NNPrinterTool_${{ env.RELEASE_TAG }}_${{ matrix.asset }}[ext]
+          releaseAssetNamePattern: NNPrinterTool_${{ matrix.asset }}[ext]
           uploadUpdaterJson: false
           args: --target ${{ matrix.target }} --bundles ${{ matrix.bundles }} --config src-tauri/release.generated.json --config src-tauri/office.generated.json -- --locked
       - name: Build notarized macOS bundles
@@ -146,7 +146,7 @@ jobs:
           APPLE_TEAM_ID: ${{ secrets.APPLE_TEAM_ID }}
         with:
           releaseId: ${{ needs.draft.outputs.release-id }}
-          releaseAssetNamePattern: NNPrinterTool_${{ env.RELEASE_TAG }}_${{ matrix.asset }}[ext]
+          releaseAssetNamePattern: NNPrinterTool_${{ matrix.asset }}[ext]
           uploadUpdaterJson: false
           args: --target ${{ matrix.target }} --bundles ${{ matrix.bundles }} --config src-tauri/release.generated.json --config src-tauri/office.generated.json -- --locked
 
@@ -176,7 +176,7 @@ jobs:
           ];
           const platforms = {};
           for (const [key, target, installer, artifact] of targets) {
-            const basename = "NNPrinterTool_" + tag + "_" + target;
+            const basename = "NNPrinterTool_" + target;
             const updateFile = basename + artifact;
             const signatureFile = updateFile + ".sig";
             for (const name of [basename + installer, updateFile, signatureFile]) {

@@ -15,9 +15,9 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/congluuit/NNPrinterTool/releases/download/v0.1.0/NNPrinterTool_v0.1.0_windows-x64.exe"><img src="https://img.shields.io/badge/Windows%20x64-T%E1%BA%A3i-176554?style=for-the-badge" alt="Tải Windows x64"></a>
-  <a href="https://github.com/congluuit/NNPrinterTool/releases/download/v0.1.0/NNPrinterTool_v0.1.0_macos-arm64.dmg"><img src="https://img.shields.io/badge/Mac%20Apple%20Silicon-T%E1%BA%A3i-176554?style=for-the-badge" alt="Tải Mac Apple Silicon"></a>
-  <a href="https://github.com/congluuit/NNPrinterTool/releases/download/v0.1.0/NNPrinterTool_v0.1.0_macos-x64.dmg"><img src="https://img.shields.io/badge/Mac%20Intel-T%E1%BA%A3i-176554?style=for-the-badge" alt="Tải Mac Intel"></a>
+  <a href="https://github.com/congluuit/NNPrinterTool/releases/latest/download/NNPrinterTool_windows-x64.exe"><img src="https://img.shields.io/badge/Windows%20x64-T%E1%BA%A3i-176554?style=for-the-badge" alt="Tải Windows x64"></a>
+  <a href="https://github.com/congluuit/NNPrinterTool/releases/latest/download/NNPrinterTool_macos-arm64.dmg"><img src="https://img.shields.io/badge/Mac%20Apple%20Silicon-T%E1%BA%A3i-176554?style=for-the-badge" alt="Tải Mac Apple Silicon"></a>
+  <a href="https://github.com/congluuit/NNPrinterTool/releases/latest/download/NNPrinterTool_macos-x64.dmg"><img src="https://img.shields.io/badge/Mac%20Intel-T%E1%BA%A3i-176554?style=for-the-badge" alt="Tải Mac Intel"></a>
 </p>
 
 <p align="center">
@@ -32,13 +32,13 @@ NNPrinterTool là ứng dụng desktop quản lý máy in và in nhanh trên Win
 
 ### Tải và cài đặt
 
-**[Mở trang tải bản mới nhất](https://github.com/congluuit/NNPrinterTool/releases/latest)**, kéo xuống mục **Assets** và chọn tệp bên dưới. Các nút tải trực tiếp trỏ tới bản 0.1.0.
+**[Mở trang tải bản mới nhất](https://github.com/congluuit/NNPrinterTool/releases/latest)**, kéo xuống mục **Assets** và chọn tệp bên dưới. Các nút tải trực tiếp luôn trỏ tới bản phát hành mới nhất.
 
 | Máy tính | Bộ cài trên GitHub Releases |
 | --- | --- |
-| Windows 64-bit (x64) | [Tải / Download .exe](https://github.com/congluuit/NNPrinterTool/releases/download/v0.1.0/NNPrinterTool_v0.1.0_windows-x64.exe) |
-| Mac dùng Apple Silicon (M-series) | [Tải / Download .dmg](https://github.com/congluuit/NNPrinterTool/releases/download/v0.1.0/NNPrinterTool_v0.1.0_macos-arm64.dmg) |
-| Mac dùng Intel | [Tải / Download .dmg](https://github.com/congluuit/NNPrinterTool/releases/download/v0.1.0/NNPrinterTool_v0.1.0_macos-x64.dmg) |
+| Windows 64-bit (x64) | [Tải / Download .exe](https://github.com/congluuit/NNPrinterTool/releases/latest/download/NNPrinterTool_windows-x64.exe) |
+| Mac dùng Apple Silicon (M-series) | [Tải / Download .dmg](https://github.com/congluuit/NNPrinterTool/releases/latest/download/NNPrinterTool_macos-arm64.dmg) |
+| Mac dùng Intel | [Tải / Download .dmg](https://github.com/congluuit/NNPrinterTool/releases/latest/download/NNPrinterTool_macos-x64.dmg) |
 
 Mở bộ cài trên Windows. Trên Mac, mở DMG rồi kéo NNPrinterTool vào **Applications**. Bộ cài đầy đủ đã có LibreOffice để chuyển đổi tài liệu ngay trên máy. Với bản macOS ký ad hoc, Gatekeeper có thể yêu cầu bạn xác nhận mở ứng dụng trong **Cài đặt hệ thống > Quyền riêng tư & Bảo mật**. [Hướng dẫn của Apple](https://support.apple.com/en-us/102445)
 
@@ -133,13 +133,13 @@ NNPrinterTool is a desktop app for managing printers and printing documents on W
 
 ### Download and install
 
-**[Open the latest release](https://github.com/congluuit/NNPrinterTool/releases/latest)**, scroll to **Assets**, and choose the installer below. The direct links point to version 0.1.0.
+**[Open the latest release](https://github.com/congluuit/NNPrinterTool/releases/latest)**, scroll to **Assets**, and choose the installer below. The direct links always point to the latest release.
 
 | Computer | Installer in GitHub Releases |
 | --- | --- |
-| 64-bit Windows (x64) | [Tải / Download .exe](https://github.com/congluuit/NNPrinterTool/releases/download/v0.1.0/NNPrinterTool_v0.1.0_windows-x64.exe) |
-| Apple Silicon Mac (M-series) | [Tải / Download .dmg](https://github.com/congluuit/NNPrinterTool/releases/download/v0.1.0/NNPrinterTool_v0.1.0_macos-arm64.dmg) |
-| Intel Mac | [Tải / Download .dmg](https://github.com/congluuit/NNPrinterTool/releases/download/v0.1.0/NNPrinterTool_v0.1.0_macos-x64.dmg) |
+| 64-bit Windows (x64) | [Tải / Download .exe](https://github.com/congluuit/NNPrinterTool/releases/latest/download/NNPrinterTool_windows-x64.exe) |
+| Apple Silicon Mac (M-series) | [Tải / Download .dmg](https://github.com/congluuit/NNPrinterTool/releases/latest/download/NNPrinterTool_macos-arm64.dmg) |
+| Intel Mac | [Tải / Download .dmg](https://github.com/congluuit/NNPrinterTool/releases/latest/download/NNPrinterTool_macos-x64.dmg) |
 
 Run the installer on Windows. On Mac, open the DMG and drag NNPrinterTool to **Applications**. The installer includes LibreOffice for local Office conversion. If you download an ad-hoc-signed macOS build, Gatekeeper may ask you to approve it in **System Settings > Privacy & Security**. [Apple’s instructions](https://support.apple.com/en-us/102445)
 
